@@ -795,19 +795,26 @@ async function installDependencies() {
     })(),
 
     (async () => {
-      logger.info("Installing Go dependencies");
-      const install = execForward(
-        "go@install",
-        "cd sharedLibs/go-html-to-md && go mod tidy",
-      );
-      await install.promise;
+      if (
+        process.argv[2] !== "--start-built" &&
+        process.argv[2] !== "--start-docker"
+      ) {
+        logger.info("Installing Go dependencies");
+        const install = execForward(
+          "go@install",
+          "cd sharedLibs/go-html-to-md && go mod tidy",
+        );
+        await install.promise;
 
-      logger.info("Building Go module");
-      const build = execForward(
-        "go@build",
-        `cd sharedLibs/go-html-to-md && go build -o ${basename(HTML_TO_MARKDOWN_PATH)} -buildmode=c-shared html-to-markdown.go`,
-      );
-      await build.promise;
+        logger.info("Building Go module");
+        const build = execForward(
+          "go@build",
+          `cd sharedLibs/go-html-to-md && go build -o ${basename(HTML_TO_MARKDOWN_PATH)} -buildmode=c-shared html-to-markdown.go`,
+        );
+        await build.promise;
+      } else {
+        logger.warn("Skipping Go install and build");
+      }
     })(),
   ];
 
